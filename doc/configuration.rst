@@ -2317,6 +2317,27 @@ Implements:
 Arguments:
   - delay (float, default=2.0): delay in seconds between off and on
 
+VesyncPowerDriver
+~~~~~~~~~~~~~~~~~
+A :any:`VesyncPowerDriver` controls a `VesyncOutlet`_, allowing the outlet
+to be switched on and off.
+
+Binds to:
+  outlet:
+    - `VesyncOutlet`_
+
+Implements:
+  - :any:`PowerProtocol`
+  - :any:`ResetProtocol`
+
+.. code-block:: yaml
+
+   VesyncPowerDriver:
+     outlet_names: 'Outlet-01,Outlet-02' # comma-separated list of outlet names
+     username: '<vesync-username>'
+     password: '<vesync-password>'
+     delay: 5.0 # (optional) delay in seconds between off and on
+
 GpioDigitalOutputDriver
 ~~~~~~~~~~~~~~~~~~~~~~~
 The :any:`GpioDigitalOutputDriver` writes a digital signal to a GPIO line.

@@ -73,11 +73,12 @@ snmp = [
     "pysnmp>=4.4.12, <6",
     "pyasn1<0.6.1",
 ]
+vesync = ["pyvesync>=1.1.5"]
 vxi11 = ["python-vxi11>=0.9"]
 xena = ["xenavalkyrie>=3.0.1"]
 deb = ["labgrid[modbus,onewire,snmp]"]
 dev = [
-    "labgrid[doc,docker,graph,kasa,modbus,modbusrtu,mqtt,onewire,pyvisa,snmp,vxi11]",
+    "labgrid[doc,docker,graph,kasa,modbus,modbusrtu,mqtt,onewire,pyvisa,snmp,vxi11,vesync]",
 
     # additional dev dependencies
     "psutil>=5.8.0",

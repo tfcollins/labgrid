@@ -6,6 +6,7 @@ from .modbusrtu import ModbusRTU
 from .networkservice import NetworkService
 from .onewireport import OneWirePIO
 from .power import NetworkPowerPort, PDUDaemonPort
+from .vesync import VesyncOutlet
 from .remote import RemotePlace
 from .udev import (
     AlteraUSBBlaster,
