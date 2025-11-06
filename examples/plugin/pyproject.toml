@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=47.2.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "example-labgrid-plugin"
+version = "0.1.0"
+description = "Example plugin demonstrating labgrid's plugin system"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "LGPL-2.1-or-later"}
+authors = [
+    {name = "Labgrid Developers", email = "entwicklung@pengutronix.de"},
+]
+dependencies = [
+    "labgrid>=24.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/labgrid-project/labgrid"
+Documentation = "https://labgrid.readthedocs.io/"
+Repository = "https://github.com/labgrid-project/labgrid"
+
+# Entry points for plugin discovery
+# Labgrid automatically discovers and registers these components
+[project.entry-points."labgrid.drivers"]
+examplepowerdriver = "example_labgrid_plugin.drivers:ExamplePowerDriver"
+
+[project.entry-points."labgrid.resources"]
+examplepowerresource = "example_labgrid_plugin.resources:ExamplePowerResource"
+
+[project.entry-points."labgrid.strategies"]
+examplebootstrategy = "example_labgrid_plugin.strategies:ExampleBootStrategy"
