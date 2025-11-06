@@ -1,0 +1,26 @@
+# Example: Zynq-7000 FPGA Programming Only
+#
+# Simple configuration for programming just the FPGA fabric (PL)
+# without booting any processor code.
+#
+# Usage:
+#   labgrid-client -c zynq7000-fpga-only.yaml io program
+
+targets:
+  main:
+    resources:
+      XilinxJTAGResource:
+        cable: "auto"  # Auto-detect JTAG cable
+        device: 0      # First device in chain
+        hw_server: "localhost:3121"
+        xsdb_path: "xsdb"  # Uses PATH if not absolute
+
+    drivers:
+      XilinxXSDBDriver:
+        bitstream: "images/design.bit"
+
+tools:
+  xsdb: /tools/Xilinx/Vitis/2023.2/bin/xsdb
+
+images:
+  design.bit: ../path/to/your/design.bit

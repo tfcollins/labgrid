@@ -1,0 +1,41 @@
+# Example: Versal ACAP Boot via JTAG
+#
+# Boot sequence for Xilinx Versal ACAP devices
+# Uses Platform Loader and Manager (PLM) instead of FSBL
+#
+# Usage:
+#   labgrid-client -c versal-boot.yaml main transition uboot
+
+targets:
+  main:
+    resources:
+      XilinxJTAGResource:
+        cable: "auto"
+        device: 0
+        hw_server: "localhost:3121"
+
+      SerialPort:
+        port: "/dev/ttyUSB0"
+        speed: 115200
+
+    drivers:
+      SerialDriver: {}
+
+      XilinxXSDBDriver:
+        bitstream: "versal_design.pdi"  # PDI for Versal
+        target_core: "Cortex-A72 #0"
+
+      XilinxJTAGBootStrategy:
+        bitstream: "versal_design.pdi"
+        fsbl: "plm.elf"          # PLM instead of FSBL
+        uboot: "u-boot.elf"
+        target_core: "Cortex-A72 #0"
+        fsbl_timeout: 15.0       # PLM may take longer
+
+tools:
+  xsdb: /tools/Xilinx/Vitis/2024.1/bin/xsdb
+
+images:
+  versal_design.pdi: /path/to/versal_design.pdi
+  plm.elf: /path/to/boot/plm.elf
+  u-boot.elf: /path/to/boot/u-boot.elf

@@ -1,0 +1,59 @@
+# Example: Multiple Xilinx Devices
+#
+# Configuration for testing multiple Xilinx devices simultaneously
+# Each device on separate JTAG cable or device position
+#
+# Usage:
+#   labgrid-client -c multi-device.yaml zynq program
+#   labgrid-client -c multi-device.yaml zynqmp transition linux
+
+targets:
+  zynq:
+    resources:
+      XilinxJTAGResource:
+        match:
+          cable: "Digilent 210249A12A34"
+        device: 0
+        hw_server: "localhost:3121"
+
+    drivers:
+      XilinxXSDBDriver:
+        bitstream: "zynq_design.bit"
+        elf_file: "zynq_app.elf"
+        target_core: "Cortex-A9 #0"
+
+  zynqmp:
+    resources:
+      XilinxJTAGResource:
+        match:
+          cable: "Digilent 210249A56B78"
+        device: 0
+        hw_server: "localhost:3121"
+
+      SerialPort:
+        match:
+          ID_PATH: "pci-0000:00:14.0-usb-0:3:1.0"
+
+    drivers:
+      SerialDriver: {}
+
+      XilinxXSDBDriver:
+        target_core: "Cortex-A53 #0"
+
+      XilinxJTAGBootStrategy:
+        bitstream: "zynqmp_design.bit"
+        fsbl: "zynqmp_fsbl.elf"
+        uboot: "u-boot.elf"
+        kernel: "Image.elf"
+        target_core: "Cortex-A53 #0"
+
+tools:
+  xsdb: /tools/Xilinx/Vitis/2023.2/bin/xsdb
+
+images:
+  zynq_design.bit: /path/to/zynq/design.bit
+  zynq_app.elf: /path/to/zynq/app.elf
+  zynqmp_design.bit: /path/to/zynqmp/design.bit
+  zynqmp_fsbl.elf: /path/to/zynqmp/zynqmp_fsbl.elf
+  u-boot.elf: /path/to/zynqmp/u-boot.elf
+  Image.elf: /path/to/zynqmp/Image.elf

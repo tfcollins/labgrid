@@ -1,0 +1,37 @@
+# Example: Zynq-7000 Bare-Metal Application
+#
+# Configuration for running bare-metal application on Zynq-7000 PS
+# 1. Programs PL with bitstream
+# 2. Loads and runs application ELF on ARM Cortex-A9
+#
+# Usage:
+#   labgrid-client -c zynq7000-baremetal.yaml io load
+
+targets:
+  main:
+    resources:
+      XilinxJTAGResource:
+        cable: "Digilent 210249A12A34"  # Specific cable serial
+        device: 0
+        hw_server: "192.168.1.100:3121"  # Remote hw_server
+        jtag_frequency: 10000000  # 10 MHz
+
+      SerialPort:
+        port: "/dev/ttyUSB1"
+        speed: 115200
+
+    drivers:
+      SerialDriver: {}
+
+      XilinxXSDBDriver:
+        bitstream: "design.bit"
+        elf_file: "hello_world.elf"
+        target_core: "Cortex-A9 #0"
+        auto_run: true
+
+tools:
+  xsdb: /tools/Xilinx/Vitis/2023.2/bin/xsdb
+
+images:
+  design.bit: ../bitstreams/zynq_wrapper.bit
+  hello_world.elf: ../sw/hello_world/Debug/hello_world.elf

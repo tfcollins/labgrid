@@ -1,0 +1,58 @@
+# Example: ZynqMP Linux Boot via JTAG
+#
+# Complete boot sequence for Xilinx ZynqMP (Zynq UltraScale+):
+# 1. Program PL with bitstream
+# 2. Load and run FSBL on ARM Cortex-A53
+# 3. Load and run U-Boot
+# 4. Load and run Linux kernel
+#
+# Usage:
+#   labgrid-client -c zynqmp-linux-boot.yaml main transition linux
+
+targets:
+  main:
+    resources:
+      RemotePower:
+        host: "exporter-host"
+        resource: "zynqmp-power"
+
+      XilinxJTAGResource:
+        cable: "auto"
+        device: 0
+        hw_server: "localhost:3121"
+        jtag_frequency: 15000000  # 15 MHz
+
+      NetworkSerialPort:
+        host: "exporter-host"
+        port: 4000
+
+    drivers:
+      SerialDriver: {}
+
+      PowerDriver:
+        delay: 2.0
+
+      XilinxXSDBDriver:
+        bitstream: "system.bit"
+        target_core: "Cortex-A53 #0"
+
+      XilinxJTAGBootStrategy:
+        bitstream: "system.bit"
+        fsbl: "zynqmp_fsbl.elf"
+        uboot: "u-boot.elf"
+        kernel: "Image.elf"  # Kernel wrapped as ELF
+        target_core: "Cortex-A53 #0"
+        boot_delay: 2.0
+        wait_for_boot: true
+        fsbl_timeout: 10.0
+        uboot_timeout: 30.0
+        linux_timeout: 60.0
+
+tools:
+  xsdb: /tools/Xilinx/Vitis/2023.2/bin/xsdb
+
+images:
+  system.bit: /path/to/bitstreams/system.bit
+  zynqmp_fsbl.elf: /path/to/boot/zynqmp_fsbl.elf
+  u-boot.elf: /path/to/boot/u-boot.elf
+  Image.elf: /path/to/boot/Image.elf
