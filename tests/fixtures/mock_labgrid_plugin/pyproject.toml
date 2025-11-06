@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=47.2.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mock-labgrid-plugin"
+version = "0.1.0"
+description = "Mock plugin for testing labgrid's plugin system"
+requires-python = ">=3.9"
+dependencies = [
+    "labgrid",
+]
+
+[project.entry-points."labgrid.drivers"]
+mockplugindriver = "mock_labgrid_plugin.drivers:MockPluginDriver"
+
+[project.entry-points."labgrid.resources"]
+mockpluginresource = "mock_labgrid_plugin.resources:MockPluginResource"
+
+[project.entry-points."labgrid.strategies"]
+mockpluginstrategy = "mock_labgrid_plugin.strategies:MockPluginStrategy"
