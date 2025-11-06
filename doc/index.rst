@@ -44,6 +44,7 @@ You can also look at :ref:`ideas` for enhancements which are not yet implemented
    man
    configuration
    development
+   plugin_development
    design_decisions
    changes
    modules/modules
