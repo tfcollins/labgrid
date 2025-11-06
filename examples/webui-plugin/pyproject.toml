@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=47.2.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "labgrid-webui"
+version = "0.1.0"
+description = "React-based web UI for labgrid coordinator"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "LGPL-2.1-or-later"}
+authors = [
+    {name = "Labgrid Developers", email = "entwicklung@pengutronix.de"},
+]
+dependencies = [
+    "labgrid>=24.0",
+    "flask>=3.0.0",
+    "flask-cors>=4.0.0",
+    "flask-socketio>=5.3.0",
+    "python-socketio>=5.10.0",
+    "grpcio>=1.60.0",  # For coordinator client
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=3.0.0",
+    "pylint>=3.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/labgrid-project/labgrid"
+Documentation = "https://labgrid.readthedocs.io/"
+Repository = "https://github.com/labgrid-project/labgrid"
+
+# CLI command entry point (not a labgrid plugin, but uses plugin system for distribution)
+[project.scripts]
+labgrid-webui = "labgrid_webui.server:main"
+
+[tool.setuptools]
+packages = ["labgrid_webui"]
+
+[tool.setuptools.package-data]
+labgrid_webui = ["frontend/**/*"]
