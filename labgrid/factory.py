@@ -9,6 +9,29 @@ class TargetFactory:
         self.resources = {}
         self.drivers = {}
         self.all_classes = {}
+        self._plugins_loaded = False
+
+    def discover_plugins(self):
+        """
+        Discover and load plugins from entry points.
+
+        This method scans for plugins registered via entry points in the
+        following groups:
+        - labgrid.drivers
+        - labgrid.resources
+        - labgrid.strategies
+
+        Plugins are loaded only once; subsequent calls are no-ops.
+        """
+        if self._plugins_loaded:
+            return
+
+        # Import here to avoid circular dependency
+        from .plugin import PluginManager
+
+        pm = PluginManager(self)
+        pm.load_all()
+        self._plugins_loaded = True
 
     def reg_resource(self, cls):
         """Register a resource with the factory.

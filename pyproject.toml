@@ -105,6 +105,22 @@ labgrid-coordinator = "labgrid.remote.coordinator:main"
 [project.entry-points.pytest11]
 labgrid = "labgrid.pytestplugin"
 
+# Plugin system entry point groups
+# External packages can register drivers, resources, and strategies with labgrid
+# by defining entry points in these groups in their pyproject.toml:
+#
+# Example for external plugin package:
+# [project.entry-points."labgrid.drivers"]
+# mydriver = "my_labgrid_plugin.drivers:MyCustomDriver"
+#
+# [project.entry-points."labgrid.resources"]
+# myresource = "my_labgrid_plugin.resources:MyCustomResource"
+#
+# [project.entry-points."labgrid.strategies"]
+# mystrategy = "my_labgrid_plugin.strategies:MyCustomStrategy"
+#
+# See doc/plugin_development.rst for detailed documentation on creating plugins.
+
 [tool.setuptools]
 packages = [
     "labgrid",
