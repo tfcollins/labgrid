@@ -19,6 +19,11 @@ class Environment:
 
         self.config = Config(self.config_file)
 
+        # Discover and load plugins before processing imports
+        # This ensures plugin classes are available when the config references them
+        from . import target_factory
+        target_factory.discover_plugins()
+
         for user_import in self.config.get_imports():
             import importlib.util
             from importlib.machinery import SourceFileLoader
