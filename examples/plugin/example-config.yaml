@@ -1,0 +1,25 @@
+# Example configuration using the example plugin components
+#
+# Install the plugin first:
+#   pip install -e examples/plugin/
+#
+# Then use this config:
+#   labgrid-client -c example-config.yaml ...
+
+targets:
+  main:
+    resources:
+      # Plugin resource - automatically discovered!
+      ExamplePowerResource:
+        host: "192.168.1.100"
+        port: 8080
+
+    drivers:
+      # Plugin driver - no imports needed!
+      ExamplePowerDriver: {}
+
+      # Plugin strategy
+      ExampleBootStrategy: {}
+
+# Note: No 'imports:' section needed - the plugin system discovers
+# these components automatically when the plugin package is installed.
