@@ -323,6 +323,106 @@ implements this functionality, it expects a list of resources to wait for and
 optionally takes a timeout and whether the resource should be available or
 unavailable.
 
+Plugin System
+-------------
+
+Labgrid supports a plugin system that allows packaging and distributing custom
+drivers, resources, and strategies as separate Python packages. This is useful
+for:
+
+- Sharing hardware support across projects
+- Maintaining proprietary drivers separately from labgrid
+- Creating reusable components with independent versioning
+
+Creating a Plugin Package
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Plugins use Python entry points for automatic discovery. A minimal plugin
+structure:
+
+.. code-block:: text
+
+   my-labgrid-plugin/
+   ├── pyproject.toml
+   ├── my_labgrid_plugin/
+   │   ├── __init__.py
+   │   └── drivers.py
+   └── tests/
+       └── test_plugin.py
+
+In ``pyproject.toml``, declare entry points for your components:
+
+.. code-block:: toml
+
+   [project]
+   name = "my-labgrid-plugin"
+   version = "0.1.0"
+   dependencies = ["labgrid>=24.0"]
+
+   [project.entry-points."labgrid.drivers"]
+   mycustomdriver = "my_labgrid_plugin.drivers:MyCustomDriver"
+
+   [project.entry-points."labgrid.resources"]
+   mycustomresource = "my_labgrid_plugin.resources:MyCustomResource"
+
+   [project.entry-points."labgrid.strategies"]
+   mycustomstrategy = "my_labgrid_plugin.strategies:MyCustomStrategy"
+
+Plugin components are written exactly like built-in components, using the same
+decorators and patterns:
+
+.. code-block:: python
+
+   # my_labgrid_plugin/drivers.py
+   import attr
+   from labgrid.factory import target_factory
+   from labgrid.driver import Driver
+   from labgrid.protocol import PowerProtocol
+
+   @target_factory.reg_driver
+   @attr.s(eq=False)
+   class MyCustomDriver(Driver, PowerProtocol):
+       bindings = {"resource": "MyCustomResource"}
+
+       def on(self):
+           # Implementation
+           pass
+
+       def off(self):
+           # Implementation
+           pass
+
+Once installed (``pip install my-labgrid-plugin``), plugin components are
+automatically discovered and can be used in YAML configs without any imports:
+
+.. code-block:: yaml
+
+   targets:
+     main:
+       resources:
+         MyCustomResource: {}
+       drivers:
+         MyCustomDriver: {}
+
+For detailed plugin development guidance, see :doc:`plugin_development`.
+
+Creating a Plugin from Template
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use the cookiecutter template to generate a complete plugin structure:
+
+.. code-block:: bash
+
+   pip install cookiecutter
+   cookiecutter gh:labgrid-project/cookiecutter-labgrid-plugin
+
+This creates a ready-to-use plugin package with:
+
+- Proper project structure
+- Entry point configuration
+- Example components
+- Test setup
+- Documentation templates
 
 Tips for Writing and Debugging Tests
 ------------------------------------
