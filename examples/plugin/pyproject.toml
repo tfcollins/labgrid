@@ -13,7 +13,7 @@ authors = [
     {name = "Labgrid Developers", email = "entwicklung@pengutronix.de"},
 ]
 dependencies = [
-    "labgrid>=24.0",
+    "labgrid",
 ]
 
 [project.urls]
