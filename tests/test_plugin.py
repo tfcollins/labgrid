@@ -269,7 +269,7 @@ class TestTargetFactoryPluginIntegration:
         """Test that discover_plugins creates and uses PluginManager."""
         factory = TargetFactory()
 
-        with patch('labgrid.factory.PluginManager') as MockPM:
+        with patch('labgrid.plugin.PluginManager') as MockPM:
             mock_pm = Mock()
             MockPM.return_value = mock_pm
 
@@ -296,3 +296,44 @@ class TestTargetFactoryPluginIntegration:
 
             # Restore original state
             target_factory._plugins_loaded = original_state
+
+
+class TestPluginPrinting:
+    """Test plugin printing functionality."""
+
+    def test_print_plugins_with_plugins(self, capsys):
+        """Test that print_plugins displays loaded plugins correctly."""
+        factory = TargetFactory()
+        pm = PluginManager(factory)
+
+        # Manually populate plugin details
+        pm._plugin_details = [
+            {'name': 'driver1', 'group': 'labgrid.drivers', 'module': 'example.drivers:Driver1'},
+            {'name': 'resource1', 'group': 'labgrid.resources', 'module': 'example.resources:Resource1'},
+            {'name': 'driver2', 'group': 'labgrid.drivers', 'module': 'example.drivers:Driver2'},
+        ]
+
+        pm.print_plugins()
+
+        captured = capsys.readouterr()
+        assert 'labgrid-plugins:' in captured.out
+        assert 'labgrid.drivers' in captured.out
+        assert 'labgrid.resources' in captured.out
+        assert 'driver1' in captured.out
+        assert 'driver2' in captured.out
+        assert 'resource1' in captured.out
+        assert 'example.drivers:Driver1' in captured.out
+        assert 'example.resources:Resource1' in captured.out
+
+    def test_print_plugins_with_no_plugins(self, capsys):
+        """Test that print_plugins produces no output when no plugins are loaded."""
+        factory = TargetFactory()
+        pm = PluginManager(factory)
+
+        # No plugin details
+        pm._plugin_details = []
+
+        pm.print_plugins()
+
+        captured = capsys.readouterr()
+        assert captured.out == ''

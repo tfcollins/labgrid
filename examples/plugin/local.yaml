@@ -1,0 +1,9 @@
+targets:
+  main:
+    resources:
+      ExamplePowerResource:
+        host: "google.com"
+        port: 1234
+    drivers:
+      ExamplePowerDriver: {}
+      ExampleBootStrategy: {}
