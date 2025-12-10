@@ -3,13 +3,44 @@ Plugin discovery and loading system for labgrid.
 
 This module implements a pytest-style plugin system using Python entry points.
 External packages can register drivers, resources, strategies, and protocols
-by defining entry points in their pyproject.toml:
+by defining entry points in their pyproject.toml.
+
+NOTE: There are two ways to register plugin components with labgrid:
+
+1. Entry Point Registration (recommended for external plugins):
+   - Define entry points in your plugin's pyproject.toml
+   - Do NOT use @target_factory decorators on your plugin classes
+   - Registration happens automatically via PluginManager.discover_and_register()
+   - Example:
 
     [project.entry-points."labgrid.drivers"]
     mydriver = "my_plugin.drivers:MyDriver"
 
     [project.entry-points."labgrid.resources"]
     myresource = "my_plugin.resources:MyResource"
+
+    # In my_plugin/drivers.py - NO decorator
+    class MyDriver(Driver):
+        pass
+
+2. Decorator Registration (for internal/bundled components):
+   - Use @target_factory.reg_driver or @target_factory.reg_resource decorators
+   - Do NOT define entry points in pyproject.toml
+   - Manually import the module to trigger registration
+   - Example:
+
+    # In my_module/drivers.py
+    from labgrid.factory import target_factory
+
+    @target_factory.reg_driver
+    class MyDriver(Driver):
+        pass
+
+Both methods can coexist. Decorator-registered components are automatically
+registered when their modules are imported, while entry point-registered components
+are discovered and registered dynamically by the PluginManager. Plugins that use
+decorators will be skipped during entry point registration to avoid duplicate
+registrations, but their details will still be recorded for display.
 """
 
 import logging
@@ -39,10 +70,20 @@ class PluginManager:
         self.factory = factory
         self._loaded_groups: Set[str] = set()
         self._loaded_plugins: Set[str] = set()
+        self._plugin_details: list = []  # Store details of loaded plugins for display
 
     def discover_and_register(self, group: str, registrar: Callable) -> int:
         """
         Discover plugins from entry points and register them.
+
+        This method is intended for plugins that do not use the decorator-based
+        registration pattern (e.g., @target_factory.reg_driver). It loads plugin
+        classes via entry points and registers them dynamically.
+
+        Decorator-registered plugins are automatically registered when their
+        modules are imported, so they do not need to be handled here. They will 
+        be skipped if already registered, but their details will be recorded for
+        display.
 
         Args:
             group: The entry point group name (e.g., "labgrid.drivers")
@@ -50,6 +91,10 @@ class PluginManager:
 
         Returns:
             Number of plugins successfully loaded from this group
+
+        Raises:
+            RegistrationError: If a plugin class is already registered (typically
+                              because it was decorated with @target_factory.reg_*)
         """
         if group in self._loaded_groups:
             logger.debug(f"Plugin group '{group}' already loaded, skipping")
@@ -79,17 +124,56 @@ class PluginManager:
                 registrar(plugin_class)
 
                 self._loaded_plugins.add(plugin_id)
+                # Store plugin details for display
+                self._plugin_details.append({
+                    'name': ep.name,
+                    'group': group,
+                    'module': ep.value
+                })
                 loaded_count += 1
-                logger.info(f"Loaded plugin '{ep.name}' from {ep.value}")
+                logger.debug(f"Loaded plugin '{ep.name}' from {ep.value}")
 
             except Exception as e:  # pylint: disable=broad-except
-                logger.warning(
-                    f"Failed to load plugin '{ep.name}' from {ep.value}: {e}",
-                    exc_info=logger.isEnabledFor(logging.DEBUG)
-                )
+                if "was already registered" not in str(e):
+                    logger.warning(
+                        f"Failed to load plugin '{ep.name}' from {ep.value}: {e}",
+                        exc_info=logger.isEnabledFor(logging.DEBUG)
+                    )
+                else:
+                    if not any(p['name'] == ep.name and 
+                        p['group'] == group for p in self._plugin_details):
+                        self._plugin_details.append({
+                            'name': ep.name,
+                            'group': group,
+                        })
+                        loaded_count += 1
 
         self._loaded_groups.add(group)
         return loaded_count
+
+    def print_plugins(self):
+        """
+        Print a list of loaded plugins in a pytest-style format.
+
+        This displays all plugins that were successfully loaded, organized by
+        their entry point group (drivers, resources, strategies).
+        """
+        if not self._plugin_details:
+            return
+
+        # Group plugins by type for organized display
+        groups = {}
+        for plugin in self._plugin_details:
+            group = plugin['group']
+            if group not in groups:
+                groups[group] = []
+            groups[group].append(plugin)
+
+        plugin_list = []
+        for plugin in self._plugin_details:
+            plugin_list.append(f"{plugin['name']}")
+
+        print(f"labgrid-plugins: {', '.join(sorted(plugin_list))}")
 
     def load_all(self) -> int:
         """

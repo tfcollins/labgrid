@@ -62,6 +62,35 @@ def configure_pytest_logging(config, plugin):
     plugin.report_handler.setFormatter(StepFormatter(parent=report_formatter))
     plugin.report_handler.setFormatter(StepFormatter(parent=caplog_formatter))
 
+@pytest.hookimpl()
+def pytest_report_header(config):
+    """
+    Add labgrid plugin information to the pytest report header.
+
+    This hook is called after pytest_configure and before test collection starts,
+    which is the appropriate time to display plugin information.
+    """
+    from .. import target_factory
+
+    # Only display plugins if they were loaded
+    if target_factory._plugin_manager and target_factory._plugin_manager._plugin_details:
+        # Capture print output and return as list of strings
+        import io
+        import sys
+
+        old_stdout = sys.stdout
+        sys.stdout = buffer = io.StringIO()
+
+        try:
+            target_factory._plugin_manager.print_plugins()
+            output = buffer.getvalue()
+            # Return as list of strings, stripping empty lines
+            return [line for line in output.split('\n') if line]
+        finally:
+            sys.stdout = old_stdout
+
+    return []
+
 @pytest.hookimpl(trylast=True)
 def pytest_configure(config):
     StepLogger.start()

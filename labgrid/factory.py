@@ -10,6 +10,7 @@ class TargetFactory:
         self.drivers = {}
         self.all_classes = {}
         self._plugins_loaded = False
+        self._plugin_manager = None
 
     def discover_plugins(self):
         """
@@ -22,16 +23,21 @@ class TargetFactory:
         - labgrid.strategies
 
         Plugins are loaded only once; subsequent calls are no-ops.
+
+        Returns:
+            Number of plugins loaded (0 if already loaded)
         """
         if self._plugins_loaded:
-            return
+            return 0
 
         # Import here to avoid circular dependency
         from .plugin import PluginManager
 
         pm = PluginManager(self)
-        pm.load_all()
+        count = pm.load_all()
         self._plugins_loaded = True
+        self._plugin_manager = pm
+        return count
 
     def reg_resource(self, cls):
         """Register a resource with the factory.
